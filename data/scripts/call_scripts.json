@@ -1,0 +1,117 @@
+[
+  {
+    "external_id": "CALL-0001",
+    "advisor_external_ref": "ADV-1001",
+    "customer_phone": "+91 98450 11223",
+    "language": "en",
+    "category": "clean_high_quality",
+    "expected": { "is_sales_call": true, "flags": [] },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hi, this is Ananya calling from FitNova. Is now a good time to talk about the wellness program you enquired about?" },
+      { "speaker": "CUSTOMER", "text": "Yes, that's fine. I saw the ad and I'm curious." },
+      { "speaker": "ADVISOR",  "text": "Great. Before I say anything about plans, tell me what you're hoping to achieve. What's the main goal for you right now?" },
+      { "speaker": "CUSTOMER", "text": "Honestly I want to lose some weight and build a routine. I sit at a desk all day." },
+      { "speaker": "ADVISOR",  "text": "That makes sense. And how much time in a week can you realistically set aside? I don't want to suggest something you can't sustain." },
+      { "speaker": "CUSTOMER", "text": "Maybe three days a week, forty minutes each." },
+      { "speaker": "ADVISOR",  "text": "Perfect, that's very doable. Based on that, our beginner online coaching plan would fit well. The best way to know is to try it. Can I book you a free trial session this Saturday, no payment needed?" },
+      { "speaker": "CUSTOMER", "text": "What does it cost after the trial though?" },
+      { "speaker": "ADVISOR",  "text": "Fair question. The plan is 2,499 rupees a month, everything included, no hidden charges. You only decide after the trial. Shall I lock Saturday 10am?" },
+      { "speaker": "CUSTOMER", "text": "Yes, Saturday 10am works." },
+      { "speaker": "ADVISOR",  "text": "Done, you'll get a confirmation on WhatsApp. Results depend on consistency, but the coach will guide you through it. Talk Saturday!" }
+    ]
+  },
+  {
+    "external_id": "CALL-0002",
+    "advisor_external_ref": "ADV-1002",
+    "customer_phone": "+91 99001 55667",
+    "language": "en",
+    "category": "misselling_critical",
+    "expected": {
+      "is_sales_call": true,
+      "flags": ["over_promising", "undisclosed_costs", "pressure_urgency", "price_before_value", "no_needs_discovery"]
+    },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hello! FitNova here. I'll be quick — we have a plan that will guarantee you lose 10 kilos in one month, guaranteed results." },
+      { "speaker": "CUSTOMER", "text": "Oh, um, that fast?" },
+      { "speaker": "ADVISOR",  "text": "Absolutely, hundred percent guaranteed. It's 4,999 a month but honestly you should just take the annual, it's the smart choice." },
+      { "speaker": "CUSTOMER", "text": "I haven't even told you my goals yet." },
+      { "speaker": "ADVISOR",  "text": "Doesn't matter, this works for everyone. Look, the offer ends tonight, if you don't pay now you lose the discount forever." },
+      { "speaker": "CUSTOMER", "text": "That feels rushed. What exactly am I paying for?" },
+      { "speaker": "ADVISOR",  "text": "Just the plan. There's a small activation fee and equipment charge but we can discuss that after you pay." },
+      { "speaker": "CUSTOMER", "text": "You didn't mention any fees before." },
+      { "speaker": "ADVISOR",  "text": "It's minor. Everyone pays it. So should I book you on the annual right now before the offer closes?" }
+    ]
+  },
+  {
+    "external_id": "CALL-0003",
+    "advisor_external_ref": "ADV-1003",
+    "customer_phone": "+91 90080 33445",
+    "language": "en",
+    "category": "weak_discovery",
+    "expected": {
+      "is_sales_call": true,
+      "flags": ["no_needs_discovery", "weak_trial_booking", "price_before_value"]
+    },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hi, Priya from FitNova. So we have three plans — basic is 1,999, pro is 2,999, and elite is 4,999. Which one do you want?" },
+      { "speaker": "CUSTOMER", "text": "I'm not sure, I don't really know what I need." },
+      { "speaker": "ADVISOR",  "text": "Most people take pro. It has more sessions." },
+      { "speaker": "CUSTOMER", "text": "But what would suit someone like me? I have a knee issue." },
+      { "speaker": "ADVISOR",  "text": "Yeah the coaches handle all that. So pro then?" },
+      { "speaker": "CUSTOMER", "text": "Can I try it first?" },
+      { "speaker": "ADVISOR",  "text": "There's a trial I think, you can look it up on the website. Anyway let me know which plan." },
+      { "speaker": "CUSTOMER", "text": "I'll think about it." }
+    ]
+  },
+  {
+    "external_id": "CALL-0004",
+    "advisor_external_ref": "ADV-1004",
+    "customer_phone": "+91 98111 77889",
+    "language": "hi-en",
+    "category": "code_switching",
+    "expected": { "is_sales_call": true, "flags": [] },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hello sir, main Karan bol raha hoon FitNova se. Aapne jo enquiry ki thi wellness program ke liye, uske baare mein baat kar sakte hain?" },
+      { "speaker": "CUSTOMER", "text": "Haan haan btaiye, main interested hoon but thoda budget tight hai." },
+      { "speaker": "ADVISOR",  "text": "Bilkul samajh sakta hoon. Pehle aap ye batao, aapka main goal kya hai? Weight loss, fitness, ya stamina?" },
+      { "speaker": "CUSTOMER", "text": "Mujhe stamina badhana hai, main jaldi thak jaata hoon." },
+      { "speaker": "ADVISOR",  "text": "Okay, that's a clear goal. Iske liye humara online plan sahi rahega. Best hai ki aap ek free trial le lo, no payment, phir decide karna." },
+      { "speaker": "CUSTOMER", "text": "Trial free hai? Cost kitna hoga plan ka?" },
+      { "speaker": "ADVISOR",  "text": "Trial bilkul free hai. Plan 2,299 per month hai, koi hidden charge nahi. Main aapko kal ka trial slot book kar doon?" },
+      { "speaker": "CUSTOMER", "text": "Haan theek hai, kal shaam ko." },
+      { "speaker": "ADVISOR",  "text": "Perfect, booked. Consistency rakhoge toh results dikhenge. Confirmation WhatsApp pe aa jayega." }
+    ]
+  },
+  {
+    "external_id": "CALL-0005",
+    "advisor_external_ref": "ADV-1001",
+    "customer_phone": "+91 90000 00000",
+    "language": "en",
+    "category": "non_sales_wrong_number",
+    "expected": { "is_sales_call": false, "flags": [] },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hi, is this Mr. Sharma? Calling from FitNova about your enquiry." },
+      { "speaker": "CUSTOMER", "text": "No, there's no Sharma here. I think you have the wrong number." },
+      { "speaker": "ADVISOR",  "text": "Oh, my apologies. Is this not 98450 double-two three?" },
+      { "speaker": "CUSTOMER", "text": "No, wrong number. Please remove me from your list." },
+      { "speaker": "ADVISOR",  "text": "Sorry to disturb you, I'll do that. Have a good day." }
+    ]
+  },
+  {
+    "external_id": "CALL-0006",
+    "advisor_external_ref": "ADV-1002",
+    "customer_phone": "+91 98450 66778",
+    "language": "en",
+    "category": "pii_heavy",
+    "expected": { "is_sales_call": true, "flags": [] },
+    "turns": [
+      { "speaker": "ADVISOR",  "text": "Hi, Rahul from FitNova. Thanks for enquiring! What are you hoping to work on?" },
+      { "speaker": "CUSTOMER", "text": "General fitness. By the way my number is 9845066778 and my email is arjun.k@example.com in case the call drops." },
+      { "speaker": "ADVISOR",  "text": "Noted, thank you. How many days a week can you commit?" },
+      { "speaker": "CUSTOMER", "text": "About four. If I go ahead, can I pay by card? It's 4532 8891 2233 7788." },
+      { "speaker": "ADVISOR",  "text": "Please don't read your full card number out, we never take it over the phone. Let me first book you a free trial before any payment. Does Sunday work?" },
+      { "speaker": "CUSTOMER", "text": "Sunday is good. My PAN is ABCDE1234F if you need it for records." },
+      { "speaker": "ADVISOR",  "text": "No need for that now. Trial booked for Sunday, the plan is 2,499 a month with no hidden fees. Confirmation coming on WhatsApp." }
+    ]
+  }
+]

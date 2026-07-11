@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FitNova · Call Intelligence</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{
+  --paper:#F5F6F8; --surface:#FFFFFF; --ink:#1B2130; --muted:#656E7E; --faint:#98A0AD;
+  --hairline:#E4E7EC; --hairline-2:#D3D8E0;
+  --accent:#0F766E; --accent-ink:#0A5750; --accent-tint:#E4F0EE;
+  --crit:#B23A2E; --high:#C08324; --med:#3A6DA6; --low:#8A93A3; --good:#2F8F6B;
+  --crit-tint:#F6E5E3; --high-tint:#F7ECDB; --med-tint:#E5EDF6; --low-tint:#ECEEF1;
+  --font-display:'Times New Roman',Times,serif;
+  --font-body:'Times New Roman',Times,serif;
+  --font-mono:'Times New Roman',Times,serif;
+  --shadow:0 1px 2px rgba(20,30,48,.04),0 10px 30px rgba(20,30,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#root{display:flex;min-height:100vh}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);font-weight:500}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;margin:0}
+button{font-family:var(--font-body);cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ---- left rail ---- */
+.rail{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--hairline);
+  display:flex;flex-direction:column;padding:24px 18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px 24px;border-bottom:1px solid var(--hairline)}
+.brand .mark{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.02em}
+.brand .mark span{color:var(--accent)}
+.brand .sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint)}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:20px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border:none;border-radius:8px;
+  background:transparent;color:var(--muted);font-size:13.5px;font-weight:500;text-align:left;width:100%;
+  transition:background .15s,color .15s}
+.nav-item:hover{background:#F0F2F5;color:var(--ink)}
+.nav-item.active{background:var(--accent-tint);color:var(--accent-ink);font-weight:600}
+.nav-item svg{width:17px;height:17px;stroke-width:1.9}
+.rail-foot{margin-top:auto;padding:0 8px;color:var(--faint);font-size:11px;font-family:var(--font-mono)}
+
+/* ---- main ---- */
+.main{flex:1;min-width:0;padding:34px 40px 60px;max-width:1180px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;
+  padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid var(--hairline)}
+.topbar h1{font-size:26px;margin-top:6px}
+.topbar .right{text-align:right}
+.topbar .right .big{font-family:var(--font-mono);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.topbar .right .lbl{font-size:11px}
+
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1.4fr 1fr}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:11px;padding:20px 22px}
+.card h3{font-size:14px;margin-bottom:2px}
+.card .eyebrow{margin-bottom:14px;display:block}
+.section-gap{margin-top:20px}
+
+/* stat / bars */
+.stat .num{font-family:var(--font-mono);font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.stat .cap{font-size:12px;color:var(--muted);margin-top:6px}
+.qbar{height:6px;border-radius:99px;background:#EDF0F3;overflow:hidden;margin-top:14px}
+.qbar > i{display:block;height:100%;border-radius:99px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hairline)}
+.row:last-child{border-bottom:none}
+.row .name{flex:1;min-width:0;font-weight:500}
+.row .name small{display:block;color:var(--faint);font-weight:400;font-family:var(--font-mono);font-size:11px}
+.track{flex:2;height:6px;border-radius:99px;background:#EDF0F3;overflow:hidden}
+.track > i{display:block;height:100%;border-radius:99px}
+.score{font-family:var(--font-mono);font-weight:600;width:44px;text-align:right}
+.pill{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500}
+
+/* severity chip */
+.sev{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;
+  font-weight:500;padding:3px 9px;border-radius:99px}
+.sev i{width:7px;height:7px;border-radius:99px}
+
+/* flag distribution */
+.fdist .frow{display:flex;align-items:center;gap:12px;padding:9px 0}
+.fdist .flabel{flex:1;font-size:13px}
+.fdist .fbar{flex:1.4;height:8px;border-radius:99px;background:#EDF0F3;overflow:hidden}
+.fdist .fbar>i{display:block;height:100%}
+.fdist .fcount{font-family:var(--font-mono);width:26px;text-align:right;font-weight:600}
+
+/* call list */
+.calls{display:flex;flex-direction:column}
+.callrow{display:grid;grid-template-columns:1fr auto auto auto;gap:16px;align-items:center;
+  padding:13px 4px;border-bottom:1px solid var(--hairline);cursor:pointer;transition:background .12s;border-radius:8px}
+.callrow:hover{background:#F0F2F5}
+.callrow .cid{font-family:var(--font-mono);font-weight:500}
+.callrow .cadv{color:var(--muted);font-size:12.5px}
+.callrow .cflags{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+
+/* segmented control */
+.seg{display:inline-flex;background:#EDF0F3;border-radius:9px;padding:3px;gap:2px;margin-bottom:20px}
+.seg button{border:none;background:transparent;padding:7px 15px;border-radius:7px;font-size:13px;
+  font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,30,48,.08)}
+
+/* ---- call detail ---- */
+.back{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:var(--muted);
+  font-size:13px;font-weight:500;padding:0;margin-bottom:18px}
+.back:hover{color:var(--ink)}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}
+.detail-head .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);background:#EDF0F3;
+  padding:3px 9px;border-radius:6px}
+.ring{text-align:center}
+.ring .rnum{font-family:var(--font-mono);font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.ring .rlbl{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* timeline signature */
+.tl{margin:6px 0 4px}
+.tl-track{position:relative;height:74px;background:linear-gradient(#FBFCFD,#F6F8FA);
+  border:1px solid var(--hairline);border-radius:10px;overflow:hidden}
+.tl-lane-lbl{position:absolute;left:9px;font-family:var(--font-mono);font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);z-index:3}
+.tl-turn{position:absolute;height:14px;border-radius:4px}
+.tl-adv{background:var(--accent-tint);border:1px solid #CFE4E0}
+.tl-cus{background:#E9ECF1;border:1px solid #DCE0E7}
+.tl-axis{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--hairline-2)}
+.tl-pin{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);
+  width:11px;height:11px;border-radius:2px;cursor:pointer;z-index:4;transition:transform .12s}
+.tl-pin:hover{transform:translate(-50%,-50%) rotate(45deg) scale(1.25)}
+.tl-scale{display:flex;justify-content:space-between;margin-top:6px;
+  font-family:var(--font-mono);font-size:10px;color:var(--faint)}
+
+/* dimension bars */
+.dim{display:flex;align-items:center;gap:12px;padding:8px 0}
+.dim .dname{width:150px;font-size:12.5px;color:var(--muted);text-transform:capitalize}
+.dim .dtrack{flex:1;height:6px;border-radius:99px;background:#EDF0F3;overflow:hidden}
+.dim .dtrack>i{display:block;height:100%;border-radius:99px}
+.dim .dval{font-family:var(--font-mono);width:34px;text-align:right;font-weight:600;font-size:12.5px}
+
+/* flag cards */
+.flagcard{border:1px solid var(--hairline);border-left-width:3px;border-radius:9px;
+  padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.flagcard.contested{background:#FBFCFD}
+.flagcard .fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+.flagcard .ftag{font-family:var(--font-display);font-weight:600;font-size:14px;text-transform:capitalize}
+.flagcard .fts{font-family:var(--font-mono);font-size:11px;color:var(--faint)}
+.quote{border-left:2px solid var(--hairline-2);padding:2px 0 2px 12px;margin:8px 0;
+  color:var(--ink);font-style:italic}
+.freason{color:var(--muted);font-size:12.5px}
+.factions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);
+  padding:7px 13px;border-radius:7px;font-size:12.5px;font-weight:500;transition:.12s}
+.btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.statuschip{font-family:var(--font-mono);font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500}
+.grounded{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);
+  font-size:10.5px;color:var(--good)}
+textarea{width:100%;border:1px solid var(--hairline-2);border-radius:8px;padding:9px 11px;
+  font-family:var(--font-body);font-size:13px;resize:vertical;margin-top:8px}
+
+/* transcript */
+.utt{display:flex;gap:12px;padding:7px 0}
+.utt .who{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  width:74px;flex-shrink:0;padding-top:2px}
+.utt.adv .who{color:var(--accent)}
+.utt.cus .who{color:var(--med)}
+.utt .txt{flex:1}
+.utt .ut-ts{font-family:var(--font-mono);font-size:10px;color:var(--faint);margin-right:6px}
+.utt.flagged .txt{background:var(--crit-tint);border-radius:6px;padding:2px 8px;margin:-2px -8px}
+
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.loading{padding:60px;text-align:center;color:var(--faint);font-family:var(--font-mono);font-size:13px}
+
+/* upload modal */
+.modal-scrim{position:fixed;inset:0;background:rgba(20,30,48,.32);display:flex;
+  align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:100%;
+  max-width:440px;padding:26px 26px 22px}
+.modal h2{font-size:19px;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.field select,.field input[type=text]{width:100%;border:1px solid var(--hairline-2);border-radius:8px;
+  padding:9px 11px;font-family:var(--font-body);font-size:13px;background:var(--surface);color:var(--ink)}
+.drop{border:1.5px dashed var(--hairline-2);border-radius:10px;padding:22px;text-align:center;
+  color:var(--muted);font-size:13px;transition:.12s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-tint)}
+.drop .fname{font-family:var(--font-mono);font-size:12px;color:var(--ink);margin-top:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.modal-err{color:var(--crit);font-size:12.5px;margin-top:10px}
+.modal-note{background:var(--high-tint);color:var(--high);font-size:12.5px;
+  padding:10px 12px;border-radius:8px;margin-top:12px;line-height:1.45}
+.steps{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}
+.step{display:flex;align-items:center;gap:11px;padding:9px 4px;font-size:13px;color:var(--faint)}
+.step.done{color:var(--good)}.step.active{color:var(--accent-ink);font-weight:600}
+.step.fail{color:var(--crit)}.step.warn{color:var(--high)}
+.step.warn .dot{background:var(--high);border-color:var(--high);color:#fff}
+.step .dot{width:18px;height:18px;border-radius:99px;border:2px solid currentColor;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px}
+.step.done .dot{background:var(--good);border-color:var(--good);color:#fff}
+.step.active .dot{border-color:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.rail{display:none}.main{padding:24px 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback} = React;
+const api = (p,opts) => fetch("/api"+p,opts).then(r=>r.json());
+
+const SEV = {
+  CRITICAL:{c:"var(--crit)",t:"var(--crit-tint)",label:"Critical"},
+  HIGH:{c:"var(--high)",t:"var(--high-tint)",label:"High"},
+  MEDIUM:{c:"var(--med)",t:"var(--med-tint)",label:"Medium"},
+  LOW:{c:"var(--low)",t:"var(--low-tint)",label:"Low"},
+};
+const band = v => v==null?"var(--faint)": v>=75?"var(--good)": v>=50?"var(--high)":"var(--crit)";
+const titleCase = s => (s||"").replace(/_/g," ");
+
+function SeverityChip({s}){
+  const m=SEV[s]||SEV.LOW;
+  return <span className="sev" style={{background:m.t,color:m.c}}><i style={{background:m.c}}/>{m.label}</span>;
+}
+
+function QualityBar({v}){
+  return <div className="qbar"><i style={{width:(v||0)+"%",background:band(v)}}/></div>;
+}
+
+/* ---------- Director ---------- */
+function Director({onOpen}){
+  const [org,setOrg]=useState(null),[teams,setTeams]=useState([]),
+        [advisors,setAdvisors]=useState([]),[fdist,setFdist]=useState([]),[calls,setCalls]=useState([]);
+  useEffect(()=>{
+    api("/org").then(setOrg); api("/teams").then(setTeams); api("/advisors").then(setAdvisors);
+    api("/flag-distribution").then(setFdist);
+    api("/calls").then(c=>setCalls(c.filter(x=>x.n_flags>0).sort((a,b)=>(a.overall??0)-(b.overall??0))));
+  },[]);
+  if(!org) return <div className="loading">Loading org health…</div>;
+  const maxF = Math.max(1,...fdist.map(f=>f.count));
+  return <div>
+    <div className="grid g3">
+      <div className="card stat">
+        <span className="eyebrow">Org quality</span>
+        <div className="num" style={{color:band(org.avg_score)}}>{org.avg_score ?? "—"}</div>
+        <div className="cap">across {org.n_calls} reviewed calls</div>
+        <QualityBar v={org.avg_score}/>
+      </div>
+      <div className="card">
+        <span className="eyebrow">Pods</span>
+        {teams.map(t=><div className="row" key={t.team_id}>
+          <div className="name">{t.name}<small>{t.n_calls} calls</small></div>
+          <div className="track"><i style={{width:(t.avg_score||0)+"%",background:band(t.avg_score)}}/></div>
+          <div className="score" style={{color:band(t.avg_score)}}>{t.avg_score ?? "—"}</div>
+        </div>)}
+      </div>
+      <div className="card">
+        <span className="eyebrow">Advisors, lowest first</span>
+        {[...advisors].reverse().slice(0,4).map(a=><div className="row" key={a.advisor_id}>
+          <div className="name">{a.name}<small>{a.n_calls} calls</small></div>
+          <div className="score" style={{color:band(a.avg_score)}}>{a.avg_score ?? "—"}</div>
+        </div>)}
+      </div>
+    </div>
+    <div className="grid g2 section-gap">
+      <div className="card fdist">
+        <span className="eyebrow">What's going wrong · flags raised</span>
+        {fdist.map((f,i)=><div className="frow" key={i}>
+          <div className="flabel">{titleCase(f.tag)}</div>
+          <div className="fbar"><i style={{width:(f.count/maxF*100)+"%",background:SEV[f.severity].c}}/></div>
+          <div className="fcount">{f.count}</div>
+        </div>)}
+        {!fdist.length && <div className="empty">No flags across reviewed calls.</div>}
+      </div>
+      <div className="card">
+        <span className="eyebrow">Calls needing review</span>
+        {calls.slice(0,6).map(c=><div className="callrow" key={c.external_id} onClick={()=>onOpen(c.external_id,"director")}>
+          <div><div className="cid">{c.external_id}</div><div className="cadv">{c.advisor_name}</div></div>
+          <SeverityChip s={c.top_severity}/>
+          <div className="cflags">{c.n_flags} flags</div>
+          <div className="score" style={{color:band(c.overall)}}>{c.overall}</div>
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- Team Lead ---------- */
+function TeamLead({onOpen}){
+  const [teams,setTeams]=useState([]),[team,setTeam]=useState(null),
+        [advisors,setAdvisors]=useState([]),[calls,setCalls]=useState([]);
+  useEffect(()=>{api("/teams").then(t=>{setTeams(t);setTeam(t[0]?.team_id);});},[]);
+  useEffect(()=>{if(team==null)return;
+    api("/advisors").then(a=>setAdvisors(a.filter(x=>x.team_id===team)));
+    api("/calls?team_id="+team).then(setCalls);},[team]);
+  const worst=[...calls].filter(c=>c.n_flags>0).sort((a,b)=>(a.overall??0)-(b.overall??0));
+  return <div>
+    <div className="seg">
+      {teams.map(t=><button key={t.team_id} className={team===t.team_id?"on":""} onClick={()=>setTeam(t.team_id)}>{t.name}</button>)}
+    </div>
+    <div className="grid g2">
+      <div className="card">
+        <span className="eyebrow">Advisors in pod</span>
+        {advisors.map(a=><div className="row" key={a.advisor_id}>
+          <div className="name">{a.name}<small>{a.n_calls} calls reviewed</small></div>
+          <div className="track"><i style={{width:(a.avg_score||0)+"%",background:band(a.avg_score)}}/></div>
+          <div className="score" style={{color:band(a.avg_score)}}>{a.avg_score ?? "—"}</div>
+        </div>)}
+        {!advisors.length && <div className="empty">No advisors in this pod yet.</div>}
+      </div>
+      <div className="card">
+        <span className="eyebrow">Coach these first</span>
+        {worst.slice(0,7).map(c=><div className="callrow" key={c.external_id} onClick={()=>onOpen(c.external_id,"lead")}>
+          <div><div className="cid">{c.external_id}</div><div className="cadv">{c.advisor_name}</div></div>
+          <SeverityChip s={c.top_severity}/>
+          <div className="cflags">{c.n_flags} flags</div>
+          <div className="score" style={{color:band(c.overall)}}>{c.overall}</div>
+        </div>)}
+        {!worst.length && <div className="empty">No flagged calls in this pod. Nice.</div>}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- Advisor ---------- */
+function AdvisorView({onOpen}){
+  const [advisors,setAdvisors]=useState([]),[adv,setAdv]=useState(null),[calls,setCalls]=useState([]);
+  useEffect(()=>{api("/advisors").then(a=>{setAdvisors(a);setAdv(a[0]?.advisor_id);});},[]);
+  useEffect(()=>{if(adv==null)return;api("/calls?advisor_id="+adv).then(setCalls);},[adv]);
+  const me=advisors.find(a=>a.advisor_id===adv);
+  return <div>
+    <div className="seg">
+      {advisors.map(a=><button key={a.advisor_id} className={adv===a.advisor_id?"on":""} onClick={()=>setAdv(a.advisor_id)}>{a.name.split(" ")[0]}</button>)}
+    </div>
+    <div className="grid g3">
+      <div className="card stat">
+        <span className="eyebrow">My quality</span>
+        <div className="num" style={{color:band(me?.avg_score)}}>{me?.avg_score ?? "—"}</div>
+        <div className="cap">across {me?.n_calls ?? 0} calls</div>
+        <QualityBar v={me?.avg_score}/>
+      </div>
+      <div className="card" style={{gridColumn:"span 2"}}>
+        <span className="eyebrow">My calls</span>
+        {calls.map(c=><div className="callrow" key={c.external_id} onClick={()=>onOpen(c.external_id,"advisor")}>
+          <div><div className="cid">{c.external_id}</div><div className="cadv">{c.started_at?.slice(0,10)} · {c.language}</div></div>
+          {c.top_severity? <SeverityChip s={c.top_severity}/> : <span className="tag">clean</span>}
+          <div className="cflags">{c.n_flags} flags</div>
+          <div className="score" style={{color:band(c.overall)}}>{c.status==="SKIPPED_NON_SALES"?"—":c.overall}</div>
+        </div>)}
+        {!calls.length && <div className="empty">No calls for this advisor yet.</div>}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- Timeline signature ---------- */
+function Timeline({utts,flags,dur,onPin}){
+  dur = dur || Math.max(1,...utts.map(u=>u.end_sec||0));
+  return <div className="tl">
+    <div className="tl-track">
+      <div className="tl-lane-lbl" style={{top:8}}>Advisor</div>
+      <div className="tl-lane-lbl" style={{bottom:8}}>Customer</div>
+      <div className="tl-axis"/>
+      {utts.map((u,i)=>{
+        const adv=u.speaker==="ADVISOR";
+        return <div key={i} className={"tl-turn "+(adv?"tl-adv":"tl-cus")} style={{
+          left:(u.start_sec/dur*100)+"%",
+          width:Math.max(0.6,((u.end_sec-u.start_sec)/dur*100))+"%",
+          top:adv?18:42}}/>;
+      })}
+      {flags.map((f,i)=> f.timestamp_sec!=null && <div key={i} className="tl-pin"
+        title={titleCase(f.tag)+" · "+(SEV[f.severity]?.label||"")}
+        onClick={()=>onPin(f.flag_index)}
+        style={{left:(f.timestamp_sec/dur*100)+"%",background:SEV[f.severity]?.c||"var(--low)"}}/>)}
+    </div>
+    <div className="tl-scale"><span>0:00</span><span className="mono">{Math.round(dur)}s</span></div>
+  </div>;
+}
+
+/* ---------- Call detail ---------- */
+function CallDetail({id,role,onBack}){
+  const [c,setC]=useState(null),[open,setOpen]=useState(null),[focus,setFocus]=useState(null);
+  const load=useCallback(()=>api("/calls/"+id).then(setC),[id]);
+  useEffect(()=>{load();},[load]);
+  if(!c) return <div className="loading">Loading call…</div>;
+  const overall=c.scores?.__overall__;
+  const dims=Object.entries(c.scores||{}).filter(([k])=>k!=="__overall__");
+  const flaggedIdx=new Set(c.flags.map(f=>f.utterance_idx));
+
+  const doContest=async(f)=>{
+    const note=(document.getElementById("note-"+f.flag_index)||{}).value||"Flagged in error.";
+    await api(`/calls/${id}/flags/${f.flag_index}/contest`,{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({note})});
+    setOpen(null); load();
+  };
+  const doResolve=async(f,resolution)=>{
+    await api(`/calls/${id}/flags/${f.flag_index}/resolve`,{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({resolution})});
+    load();
+  };
+
+  return <div>
+    <button className="back" onClick={onBack}>← Back</button>
+    <div className="detail-head">
+      <div>
+        <span className="eyebrow">{c.external_id}</span>
+        <h1 style={{fontSize:22,marginTop:6}}>{c.advisor_name}</h1>
+        <div className="meta">
+          <span className="tag">{c.language}</span>
+          <span className="tag">{Math.round(c.duration_sec||0)}s</span>
+          <span className="tag">{c.customer_ref}</span>
+          {c.diarization_confident===false && <span className="tag" style={{color:"var(--high)"}}>diarization: low confidence</span>}
+          {c.is_sales_call===false && <span className="tag" style={{color:"var(--med)"}}>non-sales · not scored</span>}
+        </div>
+      </div>
+      {c.is_sales_call!==false && <div className="ring">
+        <div className="rnum" style={{color:band(overall)}}>{overall}</div>
+        <div className="rlbl">quality</div>
+      </div>}
+    </div>
+
+    {c.is_sales_call!==false && <>
+      <div className="card">
+        <span className="eyebrow">Call timeline · flags at their moment</span>
+        <Timeline utts={c.utterances} flags={c.flags} dur={c.duration_sec}
+          onPin={(i)=>{setFocus(i);document.getElementById("flag-"+i)?.scrollIntoView({behavior:"smooth",block:"center"});}}/>
+      </div>
+
+      <div className="grid g2 section-gap">
+        <div>
+          <div className="card">
+            <span className="eyebrow">{c.flags.length} flag{c.flags.length!==1?"s":""}</span>
+            {c.flags.map(f=>{
+              const m=SEV[f.severity]||SEV.LOW;
+              return <div key={f.flag_index} id={"flag-"+f.flag_index}
+                className={"flagcard"+(f.status==="CONTESTED"?" contested":"")}
+                style={{borderLeftColor:m.c,boxShadow:focus===f.flag_index?"var(--shadow)":"none"}}>
+                <div className="fhead">
+                  <span className="ftag">{titleCase(f.tag)}</span>
+                  <SeverityChip s={f.severity}/>
+                </div>
+                <div className="fts">at {Math.round(f.timestamp_sec||0)}s</div>
+                <div className="quote">"{f.quote}"</div>
+                <div className="freason">{f.reason}</div>
+                <div className="factions">
+                  {f.grounded && <span className="grounded">✓ verified in transcript</span>}
+                  <span style={{flex:1}}/>
+                  {f.status!=="ACTIVE" &&
+                    <span className="statuschip" style={{background:m.t,color:m.c}}>{f.status.toLowerCase()}</span>}
+                  {role==="advisor" && f.status==="ACTIVE" &&
+                    <button className="btn" onClick={()=>setOpen(open===f.flag_index?null:f.flag_index)}>Contest</button>}
+                  {role==="lead" && f.status==="CONTESTED" && <>
+                    <button className="btn" onClick={()=>doResolve(f,"OVERTURNED")}>Overturn</button>
+                    <button className="btn primary" onClick={()=>doResolve(f,"UPHELD")}>Uphold</button>
+                  </>}
+                </div>
+                {open===f.flag_index && <div>
+                  <textarea id={"note-"+f.flag_index} rows="2" placeholder="Why is this flag unfair?"/>
+                  <div className="factions">
+                    <button className="btn ghost" onClick={()=>setOpen(null)}>Cancel</button>
+                    <button className="btn primary" onClick={()=>doContest(f)}>Submit contest</button>
+                  </div>
+                </div>}
+              </div>;
+            })}
+            {!c.flags.length && <div className="empty">No flags. This was a clean call.</div>}
+          </div>
+        </div>
+
+        <div>
+          <div className="card">
+            <span className="eyebrow">Score breakdown</span>
+            {dims.map(([k,v])=><div className="dim" key={k}>
+              <div className="dname">{titleCase(k)}</div>
+              <div className="dtrack"><i style={{width:(v.score||0)+"%",background:band(v.score)}}/></div>
+              <div className="dval">{v.score}</div>
+            </div>)}
+          </div>
+        </div>
+      </div>
+    </>}
+
+    <div className="card section-gap">
+      <span className="eyebrow">Transcript</span>
+      {c.utterances.map((u,i)=><div key={i} className={"utt "+(u.speaker==="ADVISOR"?"adv":"cus")+(flaggedIdx.has(u.idx)?" flagged":"")}>
+        <div className="who">{u.speaker}</div>
+        <div className="txt"><span className="ut-ts">{Math.round(u.start_sec||0)}s</span>{u.text}</div>
+      </div>)}
+    </div>
+  </div>;
+}
+
+/* ---------- Shell ---------- */
+const ICONS={
+  director:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>,
+  lead:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>,
+  advisor:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+};
+const VIEWS={
+  director:{label:"Sales Director",title:"Org health",eyebrow:"Whole-org view"},
+  lead:{label:"Team Leader",title:"Coach your pod",eyebrow:"Pod view"},
+  advisor:{label:"Advisor",title:"My calls",eyebrow:"Personal view"},
+};
+
+/* ---------- Upload ---------- */
+const UP_STEPS=[
+  {key:"INGESTED",label:"Uploaded & queued"},
+  {key:"TRANSCRIBED",label:"Transcribed & diarised"},
+  {key:"STORED",label:"Scored & flagged"},
+];
+const TERMINAL=new Set(["STORED","SKIPPED_NON_SALES","FAILED"]);
+
+function UploadModal({onClose,onDone}){
+  const [advisors,setAdvisors]=useState([]);
+  const [adv,setAdv]=useState("");
+  const [phone,setPhone]=useState("");
+  const [file,setFile]=useState(null);
+  const [over,setOver]=useState(false);
+  const [err,setErr]=useState(null);
+  const [status,setStatus]=useState(null); // null=form; else polling
+  const [call,setCallState]=useState(null);
+
+  useEffect(()=>{api("/advisors").then(a=>{setAdvisors(a);if(a[0])setAdv(a[0].external_ref);});},[]);
+
+  // poll the lightweight status endpoint while a call is in flight, with
+  // backoff so a long transcription doesn't spam the server. Keyed on [call]
+  // only so status updates don't restart the timer.
+  useEffect(()=>{
+    if(!call||call==="__pending__")return;
+    let alive=true,delay=1500,h;
+    const tick=async()=>{
+      if(!alive)return;
+      try{
+        let r=await fetch("/api/calls/"+call+"/status");
+        if(r.status===404)r=await fetch("/api/calls/"+call); // fallback if status route absent
+        const c=await r.json();
+        if(c&&c.status){
+          setStatus(c.status);
+          if(TERMINAL.has(c.status)){
+            if(c.status==="FAILED")setErr(c.error||"Processing failed.");
+            return; // terminal — stop polling
+          }
+        }
+      }catch(e){/* transient */}
+      delay=Math.min(delay+1000,5000);
+      if(alive)h=setTimeout(tick,delay);
+    };
+    h=setTimeout(tick,delay);
+    return ()=>{alive=false;clearTimeout(h);};
+  },[call]);
+
+  const advRef=advisors.find(a=>a.external_ref===adv);
+  const submit=async()=>{
+    setErr(null);
+    if(!file){setErr("Choose an audio file first.");return;}
+    if(!adv){setErr("Pick an advisor.");return;}
+    const fd=new FormData();
+    fd.append("file",file);
+    fd.append("advisor_external_ref",adv);
+    if(phone.trim())fd.append("customer_phone",phone.trim());
+    setStatus("INGESTED");setCallState("__pending__");
+    try{
+      const r=await fetch("/api/calls/upload",{method:"POST",body:fd});
+      const j=await r.json();
+      if(!r.ok){setErr(j.detail||"Upload failed.");setStatus(null);setCallState(null);return;}
+      if(j.duplicate){onDone(j.external_id);return;} // already processed before
+      setCallState(j.external_id);setStatus(j.status);
+    }catch(e){setErr("Network error.");setStatus(null);setCallState(null);}
+  };
+
+  const stepIdx=UP_STEPS.findIndex(s=>s.key===status);
+  const failed=status==="FAILED";
+  const skipped=status==="SKIPPED_NON_SALES";
+  const stored=status==="STORED";
+  const noSpeech=failed&&/no speech/i.test(err||"");   // friendly, not a hard error
+  const hardFail=failed&&!noSpeech;
+  const reset=()=>{setCallState(null);setStatus(null);setErr(null);setFile(null);};
+  const stepClass=(i)=>{
+    if(stored)return "done";
+    if(noSpeech)return i===0?"done":i===1?"warn":"";      // uploaded ok, no speech to transcribe
+    if(hardFail)return i===Math.max(stepIdx,0)?"fail":stepIdx>i?"done":"";
+    return stepIdx>i?"done":stepIdx===i?"active":"";
+  };
+  const stepGlyph=(i,cls)=>cls==="done"?"✓":cls==="fail"?"✕":cls==="warn"?"!":i+1;
+
+  return <div className="modal-scrim" onClick={e=>{if(e.target.className==="modal-scrim"&&!call)onClose();}}>
+    <div className="modal">
+      {!call ? <>
+        <h2>Upload a call</h2>
+        <div className="sub">Runs the full pipeline — transcribe, diarise, redact, score, flag.</div>
+        <div className="field">
+          <label>Advisor</label>
+          <select value={adv} onChange={e=>setAdv(e.target.value)}>
+            {advisors.map(a=><option key={a.external_ref} value={a.external_ref}>{a.name}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label>Customer phone (optional)</label>
+          <input type="text" value={phone} placeholder="redacted before storage"
+                 onChange={e=>setPhone(e.target.value)}/>
+        </div>
+        <div className="field">
+          <label>Recording</label>
+          <label className={"drop"+(over?" over":"")}
+            onDragOver={e=>{e.preventDefault();setOver(true);}}
+            onDragLeave={()=>setOver(false)}
+            onDrop={e=>{e.preventDefault();setOver(false);if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0]);}}>
+            <input type="file" accept=".wav,.mp3,.m4a,.flac,.ogg" style={{display:"none"}}
+                   onChange={e=>setFile(e.target.files[0]||null)}/>
+            {file?<div>Selected<div className="fname">{file.name}</div></div>
+                 :<div>Drag an audio file here, or click to browse<div className="fname">wav · mp3 · m4a · flac · ogg</div></div>}
+          </label>
+        </div>
+        {err&&<div className="modal-err">{err}</div>}
+        <div className="modal-actions">
+          <button className="btn ghost" onClick={onClose}>Cancel</button>
+          <button className="btn primary" onClick={submit}>Analyze call</button>
+        </div>
+      </> : <>
+        <h2>{stored?"Analysis ready":skipped?"Not a sales call":noSpeech?"No speech detected":hardFail?"Processing failed":"Analyzing…"}</h2>
+        <div className="sub">{noSpeech
+          ? "The file uploaded fine, but there was nothing to transcribe."
+          : "Transcription runs on the server — this can take a little while."}</div>
+        <div className="steps">
+          {UP_STEPS.map((s,i)=>{
+            const cls=stepClass(i);
+            return <div key={s.key} className={"step "+cls}>
+              <span className="dot">{stepGlyph(i,cls)}</span>{s.label}
+            </div>;
+          })}
+        </div>
+        {err&&<div className={noSpeech?"modal-note":"modal-err"}>{noSpeech
+          ? "No speech was found in this recording — it may be silent, music or tones, or not a real conversation. Upload an audio file with a spoken call."
+          : err}</div>}
+        <div className="modal-actions">
+          {(stored||skipped)&&<button className="btn primary" onClick={()=>onDone(call)}>Open call</button>}
+          {(noSpeech||hardFail)&&<button className="btn primary" onClick={reset}>Try another file</button>}
+          {(failed||skipped)&&<button className="btn ghost" onClick={onClose}>Close</button>}
+        </div>
+      </>}
+    </div>
+  </div>;
+}
+
+function App(){
+  const [persona,setPersona]=useState("director");
+  const [call,setCall]=useState(null); // {id, role}
+  const [uploading,setUploading]=useState(false);
+  const open=(id,role)=>setCall({id,role});
+  const v=VIEWS[persona];
+  return <>
+    <aside className="rail">
+      <div className="brand">
+        <div className="mark">Fit<span>Nova</span></div>
+        <div className="sub">Call Intelligence</div>
+      </div>
+      <nav className="nav">
+        {Object.keys(VIEWS).map(k=><button key={k}
+          className={"nav-item"+(persona===k?" active":"")}
+          onClick={()=>{setPersona(k);setCall(null);}}>
+          {ICONS[k]}{VIEWS[k].label}
+        </button>)}
+      </nav>
+      <div className="rail-foot">v1 · {new Date().getFullYear()}</div>
+    </aside>
+    <main className="main">
+      {!call && <div className="topbar">
+        <div><span className="eyebrow">{v.eyebrow}</span><h1>{v.title}</h1></div>
+        <button className="btn primary" onClick={()=>setUploading(true)}>+ Upload call</button>
+      </div>}
+      {call
+        ? <CallDetail id={call.id} role={call.role} onBack={()=>setCall(null)}/>
+        : persona==="director" ? <Director onOpen={open}/>
+        : persona==="lead" ? <TeamLead onOpen={open}/>
+        : <AdvisorView onOpen={open}/>}
+    </main>
+    {uploading && <UploadModal
+      onClose={()=>setUploading(false)}
+      onDone={(id)=>{setUploading(false);open(id,persona);}}/>}
+  </>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

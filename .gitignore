@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+node_modules/
+package-lock.json
+data/calls/*.wav
+data/calls/*.json
+data/calls/index.json
+data/uploads/
+.venv/
